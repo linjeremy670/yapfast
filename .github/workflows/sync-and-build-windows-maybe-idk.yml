@@ -172,10 +172,12 @@ jobs:
         id: cargo_cache
         uses: Swatinem/rust-cache@v2
         with:
-          shared-key: windows-nix-release
-          cache-on-failure: true
+          # Nix-linked host build scripts are not portable across runner environments.
+          # Keep dependency downloads cached, but rebuild compiled targets.
+          shared-key: windows-nix-dependencies-v2
+          cache-on-failure: false
           cache-bin: false
-          cache-targets: ${{ !inputs.enable_sccache }}
+          cache-targets: false
 
       - name: Set up optional sccache compiler cache
         if: steps.gate.outputs.should_build == 'true' && inputs.enable_sccache
